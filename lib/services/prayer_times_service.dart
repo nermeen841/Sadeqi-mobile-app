@@ -12,18 +12,28 @@ class PrayerTimesService extends ChangeNotifier {
   String? _userId;
 
   PrayerTimesDTO _prayerTimes = PrayerTimesDTO(
-    times: {
-      'fajr': '06:45',
-      'dhuhr': '12:15',
-      'asr': '15:30',
-      'maghrib': '18:45',
-      'isha': '20:00',
-    },
-    date: '',
+    // times: {
+    //   'fajr': '06:45',
+    //   'dhuhr': '12:15',
+    //   'asr': '15:30',
+    //   'maghrib': '18:45',
+    //   'isha': '20:00',
+    // },
+    data: Data(
+      date: '',
+      times: Times(
+        fajr: '06:45',
+        sunrise: "6:40 AM",
+        dhuhr: '12:15',
+        asr: '15:30',
+        maghrib: '18:45',
+        isha: '20:00',
+      ),
+    ),
   );
 
-  Map<String, String> get prayerTimes => _prayerTimes.times;
-  String get prayerDate => _prayerTimes.date;
+  Times get prayerTimes => _prayerTimes.data!.times!;
+  String get prayerDate => _prayerTimes.data!.date ?? "";
 
   void setUserId(String userId) {
     _userId = userId;

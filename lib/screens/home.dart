@@ -260,13 +260,12 @@ class _HomePageState extends State<HomePage> {
                 const SizedBox(height: 30),
                 BoxWidget(
                   title: 'prayer_times',
-                  children: prayerTimes.entries.map((entry) {
-                    final isLast = entry.key == prayerTimes.keys.last;
-                    return PrayerItem(
+                  children: [
+                    PrayerItem(
                       shape: PrayerItemShape.bottomBorder,
-                      isLastItem: isLast,
+                      isLastItem: false,
                       leftWidget: Text(
-                        entry.key.tr,
+                        'Fajr'.tr,
                         style: _getFontSize() == 14
                             ? AppFonts.smRegular(
                                 context,
@@ -283,7 +282,7 @@ class _HomePageState extends State<HomePage> {
                               ),
                       ),
                       rightWidget: Text(
-                        entry.value,
+                        prayerTimes.fajr!,
                         style: _getFontSize() == 14
                             ? AppFonts.smBold(context, color: AppColors.primary)
                             : _getFontSize() == 16
@@ -293,8 +292,173 @@ class _HomePageState extends State<HomePage> {
                                 color: AppColors.primary,
                               ),
                       ),
-                    );
-                  }).toList(),
+                    ),
+                    PrayerItem(
+                      shape: PrayerItemShape.bottomBorder,
+                      isLastItem: false,
+                      leftWidget: Text(
+                        'Dhuhr'.tr,
+                        style: _getFontSize() == 14
+                            ? AppFonts.smRegular(
+                                context,
+                                color: AppColors.secondery,
+                              )
+                            : _getFontSize() == 16
+                            ? AppFonts.mdRegular(
+                                context,
+                                color: AppColors.secondery,
+                              )
+                            : AppFonts.lgRegular(
+                                context,
+                                color: AppColors.secondery,
+                              ),
+                      ),
+                      rightWidget: Text(
+                        prayerTimes.dhuhr!,
+                        style: _getFontSize() == 14
+                            ? AppFonts.smBold(context, color: AppColors.primary)
+                            : _getFontSize() == 16
+                            ? AppFonts.mdBold(context, color: AppColors.primary)
+                            : AppFonts.lgBold(
+                                context,
+                                color: AppColors.primary,
+                              ),
+                      ),
+                    ),
+                    PrayerItem(
+                      shape: PrayerItemShape.bottomBorder,
+                      isLastItem: false,
+                      leftWidget: Text(
+                        'Asr'.tr,
+                        style: _getFontSize() == 14
+                            ? AppFonts.smRegular(
+                                context,
+                                color: AppColors.secondery,
+                              )
+                            : _getFontSize() == 16
+                            ? AppFonts.mdRegular(
+                                context,
+                                color: AppColors.secondery,
+                              )
+                            : AppFonts.lgRegular(
+                                context,
+                                color: AppColors.secondery,
+                              ),
+                      ),
+                      rightWidget: Text(
+                        prayerTimes.asr!,
+                        style: _getFontSize() == 14
+                            ? AppFonts.smBold(context, color: AppColors.primary)
+                            : _getFontSize() == 16
+                            ? AppFonts.mdBold(context, color: AppColors.primary)
+                            : AppFonts.lgBold(
+                                context,
+                                color: AppColors.primary,
+                              ),
+                      ),
+                    ),
+                    PrayerItem(
+                      shape: PrayerItemShape.bottomBorder,
+                      isLastItem: false,
+                      leftWidget: Text(
+                        'Maghrib'.tr,
+                        style: _getFontSize() == 14
+                            ? AppFonts.smRegular(
+                                context,
+                                color: AppColors.secondery,
+                              )
+                            : _getFontSize() == 16
+                            ? AppFonts.mdRegular(
+                                context,
+                                color: AppColors.secondery,
+                              )
+                            : AppFonts.lgRegular(
+                                context,
+                                color: AppColors.secondery,
+                              ),
+                      ),
+                      rightWidget: Text(
+                        prayerTimes.maghrib!,
+                        style: _getFontSize() == 14
+                            ? AppFonts.smBold(context, color: AppColors.primary)
+                            : _getFontSize() == 16
+                            ? AppFonts.mdBold(context, color: AppColors.primary)
+                            : AppFonts.lgBold(
+                                context,
+                                color: AppColors.primary,
+                              ),
+                      ),
+                    ),
+                    PrayerItem(
+                      shape: PrayerItemShape.bottomBorder,
+                      isLastItem: true,
+                      leftWidget: Text(
+                        'Isha'.tr,
+                        style: _getFontSize() == 14
+                            ? AppFonts.smRegular(
+                                context,
+                                color: AppColors.secondery,
+                              )
+                            : _getFontSize() == 16
+                            ? AppFonts.mdRegular(
+                                context,
+                                color: AppColors.secondery,
+                              )
+                            : AppFonts.lgRegular(
+                                context,
+                                color: AppColors.secondery,
+                              ),
+                      ),
+                      rightWidget: Text(
+                        prayerTimes.isha!,
+                        style: _getFontSize() == 14
+                            ? AppFonts.smBold(context, color: AppColors.primary)
+                            : _getFontSize() == 16
+                            ? AppFonts.mdBold(context, color: AppColors.primary)
+                            : AppFonts.lgBold(
+                                context,
+                                color: AppColors.primary,
+                              ),
+                      ),
+                    ),
+                  ],
+                  // prayerTimes.map((entry) {
+                  //   final isLast = entry.key == prayerTimes.keys.last;
+
+                  //   return PrayerItem(
+                  //     shape: PrayerItemShape.bottomBorder,
+                  //     isLastItem: isLast,
+                  //     leftWidget: Text(
+                  //       entry.key.tr,
+                  //       style: _getFontSize() == 14
+                  //           ? AppFonts.smRegular(
+                  //               context,
+                  //               color: AppColors.secondery,
+                  //             )
+                  //           : _getFontSize() == 16
+                  //           ? AppFonts.mdRegular(
+                  //               context,
+                  //               color: AppColors.secondery,
+                  //             )
+                  //           : AppFonts.lgRegular(
+                  //               context,
+                  //               color: AppColors.secondery,
+                  //             ),
+                  //     ),
+                  //     rightWidget: Text(
+                  //       entry.value,
+                  //       style: _getFontSize() == 14
+                  //           ? AppFonts.smBold(context, color: AppColors.primary)
+                  //           : _getFontSize() == 16
+                  //           ? AppFonts.mdBold(context, color: AppColors.primary)
+                  //           : AppFonts.lgBold(
+                  //               context,
+                  //               color: AppColors.primary,
+                  //             ),
+                  //     ),
+                  //   );
+
+                  // }).toList(),
                 ),
                 const SizedBox(height: 30),
                 if (isAfterPrayerTimesExpanded) ...[
@@ -472,28 +636,20 @@ class _HomePageState extends State<HomePage> {
                               borderRadius: BorderRadius.circular(8),
                             ),
                             child: Column(
-                              children: prayerTimes.entries.map((entry) {
-                                final isLast =
-                                    entry.key == prayerTimes.keys.last;
-                                String prayerName = isRTL
-                                    ? _getPrayerNameInArabic(entry.key)
-                                    : entry.key.tr;
-
-                                return PrayerItem(
+                              children: [
+                                PrayerItem(
                                   shape: PrayerItemShape.bottomBorder,
-                                  isLastItem: isLast,
+                                  isLastItem: false,
                                   leftWidget: isRTL
                                       ? Row(
                                           children: [
                                             CustomSwitch(
                                               initialValue:
                                                   _prayerSettingsService
-                                                      .isPrayerEnabled(
-                                                        entry.key,
-                                                      ),
+                                                      .isPrayerEnabled('fajr'),
                                               onChanged: (value) =>
                                                   _onAfterPrayerSwitchChanged(
-                                                    entry.key,
+                                                    'fajr',
                                                     value,
                                                   ),
                                               activeColor: AppColors.primary,
@@ -503,7 +659,11 @@ class _HomePageState extends State<HomePage> {
                                             ),
                                             const SizedBox(width: 16),
                                             Text(
-                                              prayerName,
+                                              isRTL
+                                                  ? _getPrayerNameInArabic(
+                                                      'fajr',
+                                                    )
+                                                  : 'Fajr',
                                               style: _getFontSize() == 14
                                                   ? AppFonts.smRegular(
                                                       context,
@@ -525,7 +685,9 @@ class _HomePageState extends State<HomePage> {
                                           ],
                                         )
                                       : Text(
-                                          prayerName,
+                                          isRTL
+                                              ? _getPrayerNameInArabic('fajr')
+                                              : 'Fajr',
                                           style: _getFontSize() == 14
                                               ? AppFonts.smRegular(
                                                   context,
@@ -543,7 +705,7 @@ class _HomePageState extends State<HomePage> {
                                         ),
                                   rightWidget: isRTL
                                       ? Text(
-                                          entry.value,
+                                          prayerTimes.fajr!,
                                           style: _getFontSize() == 14
                                               ? AppFonts.smMedium(
                                                   context,
@@ -563,7 +725,377 @@ class _HomePageState extends State<HomePage> {
                                           mainAxisSize: MainAxisSize.min,
                                           children: [
                                             Text(
-                                              entry.value,
+                                              prayerTimes.fajr!,
+                                              style: _getFontSize() == 14
+                                                  ? AppFonts.smMedium(
+                                                      context,
+                                                      color: AppColors.primary,
+                                                    )
+                                                  : _getFontSize() == 16
+                                                  ? AppFonts.mdMedium(
+                                                      context,
+                                                      color: AppColors.primary,
+                                                    )
+                                                  : AppFonts.lgMedium(
+                                                      context,
+                                                      color: AppColors.primary,
+                                                    ),
+                                            ),
+                                            const SizedBox(width: 16),
+                                            CustomSwitch(
+                                              initialValue:
+                                                  _prayerSettingsService
+                                                      .isPrayerEnabled('fajr'),
+                                              onChanged: (value) =>
+                                                  _onAfterPrayerSwitchChanged(
+                                                    'fajr',
+                                                    value,
+                                                  ),
+                                              activeColor: AppColors.primary,
+                                              inactiveColor: const Color(
+                                                0xFFE0E0E0,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                ),
+                                PrayerItem(
+                                  shape: PrayerItemShape.bottomBorder,
+                                  isLastItem: false,
+                                  leftWidget: isRTL
+                                      ? Row(
+                                          children: [
+                                            CustomSwitch(
+                                              initialValue:
+                                                  _prayerSettingsService
+                                                      .isPrayerEnabled('dhuhr'),
+                                              onChanged: (value) =>
+                                                  _onAfterPrayerSwitchChanged(
+                                                    'dhuhr',
+                                                    value,
+                                                  ),
+                                              activeColor: AppColors.primary,
+                                              inactiveColor: const Color(
+                                                0xFFE0E0E0,
+                                              ),
+                                            ),
+                                            const SizedBox(width: 16),
+                                            Text(
+                                              isRTL
+                                                  ? _getPrayerNameInArabic(
+                                                      'dhuhr',
+                                                    )
+                                                  : 'Dhuhr',
+                                              style: _getFontSize() == 14
+                                                  ? AppFonts.smRegular(
+                                                      context,
+                                                      color:
+                                                          AppColors.secondery,
+                                                    )
+                                                  : _getFontSize() == 16
+                                                  ? AppFonts.mdRegular(
+                                                      context,
+                                                      color:
+                                                          AppColors.secondery,
+                                                    )
+                                                  : AppFonts.lgRegular(
+                                                      context,
+                                                      color:
+                                                          AppColors.secondery,
+                                                    ),
+                                            ),
+                                          ],
+                                        )
+                                      : Text(
+                                          isRTL
+                                              ? _getPrayerNameInArabic('dhuhr')
+                                              : 'Dhuhr',
+                                          style: _getFontSize() == 14
+                                              ? AppFonts.smRegular(
+                                                  context,
+                                                  color: AppColors.secondery,
+                                                )
+                                              : _getFontSize() == 16
+                                              ? AppFonts.mdRegular(
+                                                  context,
+                                                  color: AppColors.secondery,
+                                                )
+                                              : AppFonts.lgRegular(
+                                                  context,
+                                                  color: AppColors.secondery,
+                                                ),
+                                        ),
+                                  rightWidget: isRTL
+                                      ? Text(
+                                          prayerTimes.dhuhr!,
+                                          style: _getFontSize() == 14
+                                              ? AppFonts.smMedium(
+                                                  context,
+                                                  color: AppColors.primary,
+                                                )
+                                              : _getFontSize() == 16
+                                              ? AppFonts.mdMedium(
+                                                  context,
+                                                  color: AppColors.primary,
+                                                )
+                                              : AppFonts.lgMedium(
+                                                  context,
+                                                  color: AppColors.primary,
+                                                ),
+                                        )
+                                      : Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            Text(
+                                              prayerTimes.dhuhr!,
+                                              style: _getFontSize() == 14
+                                                  ? AppFonts.smMedium(
+                                                      context,
+                                                      color: AppColors.primary,
+                                                    )
+                                                  : _getFontSize() == 16
+                                                  ? AppFonts.mdMedium(
+                                                      context,
+                                                      color: AppColors.primary,
+                                                    )
+                                                  : AppFonts.lgMedium(
+                                                      context,
+                                                      color: AppColors.primary,
+                                                    ),
+                                            ),
+                                            const SizedBox(width: 16),
+                                            CustomSwitch(
+                                              initialValue:
+                                                  _prayerSettingsService
+                                                      .isPrayerEnabled('dhuhr'),
+                                              onChanged: (value) =>
+                                                  _onAfterPrayerSwitchChanged(
+                                                    'dhuhr',
+                                                    value,
+                                                  ),
+                                              activeColor: AppColors.primary,
+                                              inactiveColor: const Color(
+                                                0xFFE0E0E0,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                ),
+                                PrayerItem(
+                                  shape: PrayerItemShape.bottomBorder,
+                                  isLastItem: false,
+                                  leftWidget: isRTL
+                                      ? Row(
+                                          children: [
+                                            CustomSwitch(
+                                              initialValue:
+                                                  _prayerSettingsService
+                                                      .isPrayerEnabled('asr'),
+                                              onChanged: (value) =>
+                                                  _onAfterPrayerSwitchChanged(
+                                                    'asr',
+                                                    value,
+                                                  ),
+                                              activeColor: AppColors.primary,
+                                              inactiveColor: const Color(
+                                                0xFFE0E0E0,
+                                              ),
+                                            ),
+                                            const SizedBox(width: 16),
+                                            Text(
+                                              isRTL
+                                                  ? _getPrayerNameInArabic(
+                                                      'asr',
+                                                    )
+                                                  : 'asr',
+                                              style: _getFontSize() == 14
+                                                  ? AppFonts.smRegular(
+                                                      context,
+                                                      color:
+                                                          AppColors.secondery,
+                                                    )
+                                                  : _getFontSize() == 16
+                                                  ? AppFonts.mdRegular(
+                                                      context,
+                                                      color:
+                                                          AppColors.secondery,
+                                                    )
+                                                  : AppFonts.lgRegular(
+                                                      context,
+                                                      color:
+                                                          AppColors.secondery,
+                                                    ),
+                                            ),
+                                          ],
+                                        )
+                                      : Text(
+                                          isRTL
+                                              ? _getPrayerNameInArabic('asr')
+                                              : 'Asr',
+                                          style: _getFontSize() == 14
+                                              ? AppFonts.smRegular(
+                                                  context,
+                                                  color: AppColors.secondery,
+                                                )
+                                              : _getFontSize() == 16
+                                              ? AppFonts.mdRegular(
+                                                  context,
+                                                  color: AppColors.secondery,
+                                                )
+                                              : AppFonts.lgRegular(
+                                                  context,
+                                                  color: AppColors.secondery,
+                                                ),
+                                        ),
+                                  rightWidget: isRTL
+                                      ? Text(
+                                          prayerTimes.asr!,
+                                          style: _getFontSize() == 14
+                                              ? AppFonts.smMedium(
+                                                  context,
+                                                  color: AppColors.primary,
+                                                )
+                                              : _getFontSize() == 16
+                                              ? AppFonts.mdMedium(
+                                                  context,
+                                                  color: AppColors.primary,
+                                                )
+                                              : AppFonts.lgMedium(
+                                                  context,
+                                                  color: AppColors.primary,
+                                                ),
+                                        )
+                                      : Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            Text(
+                                              prayerTimes.asr!,
+                                              style: _getFontSize() == 14
+                                                  ? AppFonts.smMedium(
+                                                      context,
+                                                      color: AppColors.primary,
+                                                    )
+                                                  : _getFontSize() == 16
+                                                  ? AppFonts.mdMedium(
+                                                      context,
+                                                      color: AppColors.primary,
+                                                    )
+                                                  : AppFonts.lgMedium(
+                                                      context,
+                                                      color: AppColors.primary,
+                                                    ),
+                                            ),
+                                            const SizedBox(width: 16),
+                                            CustomSwitch(
+                                              initialValue:
+                                                  _prayerSettingsService
+                                                      .isPrayerEnabled('asr'),
+                                              onChanged: (value) =>
+                                                  _onAfterPrayerSwitchChanged(
+                                                    'asr',
+                                                    value,
+                                                  ),
+                                              activeColor: AppColors.primary,
+                                              inactiveColor: const Color(
+                                                0xFFE0E0E0,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                ),
+                                PrayerItem(
+                                  shape: PrayerItemShape.bottomBorder,
+                                  isLastItem: false,
+                                  leftWidget: isRTL
+                                      ? Row(
+                                          children: [
+                                            CustomSwitch(
+                                              initialValue:
+                                                  _prayerSettingsService
+                                                      .isPrayerEnabled(
+                                                        'maghrib',
+                                                      ),
+                                              onChanged: (value) =>
+                                                  _onAfterPrayerSwitchChanged(
+                                                    'maghrib',
+                                                    value,
+                                                  ),
+                                              activeColor: AppColors.primary,
+                                              inactiveColor: const Color(
+                                                0xFFE0E0E0,
+                                              ),
+                                            ),
+                                            const SizedBox(width: 16),
+                                            Text(
+                                              isRTL
+                                                  ? _getPrayerNameInArabic(
+                                                      'maghrib',
+                                                    )
+                                                  : 'maghrib',
+                                              style: _getFontSize() == 14
+                                                  ? AppFonts.smRegular(
+                                                      context,
+                                                      color:
+                                                          AppColors.secondery,
+                                                    )
+                                                  : _getFontSize() == 16
+                                                  ? AppFonts.mdRegular(
+                                                      context,
+                                                      color:
+                                                          AppColors.secondery,
+                                                    )
+                                                  : AppFonts.lgRegular(
+                                                      context,
+                                                      color:
+                                                          AppColors.secondery,
+                                                    ),
+                                            ),
+                                          ],
+                                        )
+                                      : Text(
+                                          isRTL
+                                              ? _getPrayerNameInArabic(
+                                                  'maghrib',
+                                                )
+                                              : 'maghrib',
+                                          style: _getFontSize() == 14
+                                              ? AppFonts.smRegular(
+                                                  context,
+                                                  color: AppColors.secondery,
+                                                )
+                                              : _getFontSize() == 16
+                                              ? AppFonts.mdRegular(
+                                                  context,
+                                                  color: AppColors.secondery,
+                                                )
+                                              : AppFonts.lgRegular(
+                                                  context,
+                                                  color: AppColors.secondery,
+                                                ),
+                                        ),
+                                  rightWidget: isRTL
+                                      ? Text(
+                                          prayerTimes.maghrib!,
+                                          style: _getFontSize() == 14
+                                              ? AppFonts.smMedium(
+                                                  context,
+                                                  color: AppColors.primary,
+                                                )
+                                              : _getFontSize() == 16
+                                              ? AppFonts.mdMedium(
+                                                  context,
+                                                  color: AppColors.primary,
+                                                )
+                                              : AppFonts.lgMedium(
+                                                  context,
+                                                  color: AppColors.primary,
+                                                ),
+                                        )
+                                      : Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            Text(
+                                              prayerTimes.maghrib!,
                                               style: _getFontSize() == 14
                                                   ? AppFonts.smMedium(
                                                       context,
@@ -584,11 +1116,11 @@ class _HomePageState extends State<HomePage> {
                                               initialValue:
                                                   _prayerSettingsService
                                                       .isPrayerEnabled(
-                                                        entry.key,
+                                                        'maghrib',
                                                       ),
                                               onChanged: (value) =>
                                                   _onAfterPrayerSwitchChanged(
-                                                    entry.key,
+                                                    'maghrib',
                                                     value,
                                                   ),
                                               activeColor: AppColors.primary,
@@ -598,8 +1130,138 @@ class _HomePageState extends State<HomePage> {
                                             ),
                                           ],
                                         ),
-                                );
-                              }).toList(),
+                                ),
+                                PrayerItem(
+                                  shape: PrayerItemShape.bottomBorder,
+                                  isLastItem: true,
+                                  leftWidget: isRTL
+                                      ? Row(
+                                          children: [
+                                            CustomSwitch(
+                                              initialValue:
+                                                  _prayerSettingsService
+                                                      .isPrayerEnabled('isha'),
+                                              onChanged: (value) =>
+                                                  _onAfterPrayerSwitchChanged(
+                                                    'isha',
+                                                    value,
+                                                  ),
+                                              activeColor: AppColors.primary,
+                                              inactiveColor: const Color(
+                                                0xFFE0E0E0,
+                                              ),
+                                            ),
+                                            const SizedBox(width: 16),
+                                            Text(
+                                              isRTL
+                                                  ? _getPrayerNameInArabic(
+                                                      'isha',
+                                                    )
+                                                  : 'isha',
+                                              style: _getFontSize() == 14
+                                                  ? AppFonts.smRegular(
+                                                      context,
+                                                      color:
+                                                          AppColors.secondery,
+                                                    )
+                                                  : _getFontSize() == 16
+                                                  ? AppFonts.mdRegular(
+                                                      context,
+                                                      color:
+                                                          AppColors.secondery,
+                                                    )
+                                                  : AppFonts.lgRegular(
+                                                      context,
+                                                      color:
+                                                          AppColors.secondery,
+                                                    ),
+                                            ),
+                                          ],
+                                        )
+                                      : Text(
+                                          isRTL
+                                              ? _getPrayerNameInArabic('isha')
+                                              : 'isha',
+                                          style: _getFontSize() == 14
+                                              ? AppFonts.smRegular(
+                                                  context,
+                                                  color: AppColors.secondery,
+                                                )
+                                              : _getFontSize() == 16
+                                              ? AppFonts.mdRegular(
+                                                  context,
+                                                  color: AppColors.secondery,
+                                                )
+                                              : AppFonts.lgRegular(
+                                                  context,
+                                                  color: AppColors.secondery,
+                                                ),
+                                        ),
+                                  rightWidget: isRTL
+                                      ? Text(
+                                          prayerTimes.isha!,
+                                          style: _getFontSize() == 14
+                                              ? AppFonts.smMedium(
+                                                  context,
+                                                  color: AppColors.primary,
+                                                )
+                                              : _getFontSize() == 16
+                                              ? AppFonts.mdMedium(
+                                                  context,
+                                                  color: AppColors.primary,
+                                                )
+                                              : AppFonts.lgMedium(
+                                                  context,
+                                                  color: AppColors.primary,
+                                                ),
+                                        )
+                                      : Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            Text(
+                                              prayerTimes.isha!,
+                                              style: _getFontSize() == 14
+                                                  ? AppFonts.smMedium(
+                                                      context,
+                                                      color: AppColors.primary,
+                                                    )
+                                                  : _getFontSize() == 16
+                                                  ? AppFonts.mdMedium(
+                                                      context,
+                                                      color: AppColors.primary,
+                                                    )
+                                                  : AppFonts.lgMedium(
+                                                      context,
+                                                      color: AppColors.primary,
+                                                    ),
+                                            ),
+                                            const SizedBox(width: 16),
+                                            CustomSwitch(
+                                              initialValue:
+                                                  _prayerSettingsService
+                                                      .isPrayerEnabled('isha'),
+                                              onChanged: (value) =>
+                                                  _onAfterPrayerSwitchChanged(
+                                                    'isha',
+                                                    value,
+                                                  ),
+                                              activeColor: AppColors.primary,
+                                              inactiveColor: const Color(
+                                                0xFFE0E0E0,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                ),
+                              ],
+                              // prayerTimes.entries.map((entry) {
+                              //   final isLast =
+                              //       entry.key == prayerTimes.keys.last;
+                              //   String prayerName = isRTL
+                              //       ? _getPrayerNameInArabic(entry.key)
+                              //       : entry.key.tr;
+
+                              //   }).toList(),
                             ),
                           ),
                         ] else ...[
@@ -629,15 +1291,53 @@ class _HomePageState extends State<HomePage> {
                 const SizedBox(height: 30),
                 if (!isAfterPrayerTimesExpanded) ...[
                   Column(
-                    children: prayerTimes.entries.map((entry) {
-                      final isActive = enabledPrayers.contains(entry.key);
-                      return PrayerBox(
-                        prayerName: entry.key,
-                        time: entry.value,
-                        isActive: isActive,
+                    children: [
+                      PrayerBox(
+                        prayerName: 'Fajr',
+                        time: prayerTimes.fajr!,
+                        isActive: enabledPrayers.contains('fajr'),
                         onTap: () {},
-                      );
-                    }).toList(),
+                      ),
+                      PrayerBox(
+                        prayerName: 'Sunrise',
+                        time: prayerTimes.sunrise!,
+                        isActive: enabledPrayers.contains('sunrise'),
+                        onTap: () {},
+                      ),
+                      PrayerBox(
+                        prayerName: 'Dhuhr',
+                        time: prayerTimes.dhuhr!,
+                        isActive: enabledPrayers.contains('dhuhr'),
+                        onTap: () {},
+                      ),
+                      PrayerBox(
+                        prayerName: 'Asr',
+                        time: prayerTimes.asr!,
+                        isActive: enabledPrayers.contains('asr'),
+                        onTap: () {},
+                      ),
+                      PrayerBox(
+                        prayerName: 'Maghrib',
+                        time: prayerTimes.maghrib!,
+                        isActive: enabledPrayers.contains('maghrib'),
+                        onTap: () {},
+                      ),
+                      PrayerBox(
+                        prayerName: 'Isha',
+                        time: prayerTimes.isha!,
+                        isActive: enabledPrayers.contains('isha'),
+                        onTap: () {},
+                      ),
+                    ],
+                    // prayerTimes.entries.map((entry) {
+                    //   final isActive = enabledPrayers.contains(entry.key);
+                    //   return PrayerBox(
+                    //     prayerName: entry.key,
+                    //     time: entry.value,
+                    //     isActive: isActive,
+                    //     onTap: () {},
+                    //   );
+                    // }).toList(),
                   ),
                 ],
                 const SizedBox(height: 40),

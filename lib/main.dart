@@ -1,15 +1,87 @@
+import 'dart:developer';
+import 'dart:io';
+import 'dart:ui';
+
+import 'package:device_info_plus/device_info_plus.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_timezone/flutter_timezone.dart';
+import 'package:flutter_timezone/timezone_info.dart';
 import 'package:myfriend_mobile/routs/app_routs.dart';
+import 'package:myfriend_mobile/services/device_service.dart';
 import 'package:myfriend_mobile/services/language_service.dart';
+import 'package:myfriend_mobile/services/notification_service.dart';
 import 'package:myfriend_mobile/services/prayer_settings_service.dart';
 import 'package:myfriend_mobile/services/prayer_times_service.dart';
 import 'package:myfriend_mobile/screens/main_screen.dart';
+import 'package:myfriend_mobile/utils/cache_String.dart';
+import 'package:myfriend_mobile/utils/cache_service.dart';
 
-void main() {
+Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
+  debugPrint('Handling a background message ');
+}
+
+late AndroidNotificationChannel channel;
+late FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin;
+String timezone = '';
+String countryCode = '';
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await CacheService.init();
+  await Firebase.initializeApp();
+  timezone = await getIanaTimezone();
+  await getDeviceId();
+  getDeviceCountryCode();
   runApp(const MyApp());
 }
 
+//////////////////////////////////////////////////////////////
+getDeviceCountryCode() {
+  final Locale? deviceLocale = PlatformDispatcher.instance.locale;
+  countryCode = deviceLocale!.countryCode!;
+  return deviceLocale.countryCode;
+}
+
+////////////////////////////////////////////////////////////
+Future<String> getIanaTimezone() async {
+  try {
+    final TimezoneInfo currentTimeZone =
+        await FlutterTimezone.getLocalTimezone();
+    log(currentTimeZone.identifier);
+    return currentTimeZone.identifier;
+  } catch (e) {
+    log('Error getting time zone: $e');
+    return 'Unknown';
+  }
+}
+////////////////////////////////////////////////////////////////////
+
+Future<String?> getDeviceId() async {
+  final deviceInfo = DeviceInfoPlugin();
+
+  if (Platform.isAndroid) {
+    final androidInfo = await deviceInfo.androidInfo;
+    log(androidInfo.id);
+    CacheService.setData(key: CacheStrings.deviceId, value: androidInfo.id);
+    return androidInfo.id; // Unique device ID
+  }
+
+  if (Platform.isIOS) {
+    final iosInfo = await deviceInfo.iosInfo;
+    CacheService.setData(
+      key: CacheStrings.deviceId,
+      value: iosInfo.identifierForVendor,
+    );
+    return iosInfo.identifierForVendor; // Unique per-app vendor
+  }
+
+  return null;
+}
+
+////////////////////////////////////////////////////////////////////
 class MyApp extends StatefulWidget {
   const MyApp({Key? key}) : super(key: key);
 
@@ -26,7 +98,23 @@ class _MyAppState extends State<MyApp> {
   @override
   void initState() {
     super.initState();
+    FirebaseServices().intializeFirebase();
+    FirebaseServices().getinitialMessage();
+    FirebaseServices().getonMessage();
+    FirebaseServices().getonMessageOpenedApp();
     _languageService.addListener(_onLanguageChanged);
+
+    if (CacheService.getData(key: CacheStrings.isLogin) == true) {
+      if (CacheService.getData(key: CacheStrings.isVerified) != true) {
+        DeviceService().verifyDevice();
+      } else if (CacheService.getData(key: CacheStrings.isActive) != true) {
+        DeviceService().activeDevice();
+      } else {
+        DeviceService().updateDeviceToken();
+      }
+    } else {
+      DeviceService().registerDevice();
+    }
     _initializeApp();
   }
 
