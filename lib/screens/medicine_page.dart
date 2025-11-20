@@ -1,5 +1,6 @@
 // lib/screens/medicine_page.dart
 import 'package:flutter/material.dart';
+import 'package:myfriend_mobile/models/add_medicine.dart';
 import 'package:myfriend_mobile/services/medicine_service.dart';
 import 'package:myfriend_mobile/widgets/midication_card.dart';
 import 'package:myfriend_mobile/utils/app_font.dart';
@@ -20,7 +21,7 @@ class _MedicationListScreenState extends State<MedicationListScreen> {
   final MedicationService _medicationService = MedicationService();
   final LanguageService _languageService = LanguageService();
   final PrayerSettingsService _prayerSettingsService = PrayerSettingsService();
-  
+
   // Loading state for API calls
   bool _isLoading = false;
 
@@ -69,19 +70,22 @@ class _MedicationListScreenState extends State<MedicationListScreen> {
   }
 
   // Add medication with API call
-  void addMedication(Medication medication) async {
+  void addMedication(AddMedicineBody medication) async {
     setState(() {
       _isLoading = true;
     });
 
     try {
-      final success = await _medicationService.addMedication(medications, medication);
-      
+      final success = await _medicationService.addMedication(
+        addmedicine: medication,
+      );
+
       setState(() {
         _isLoading = false;
       });
 
       if (success) {
+        _loadMedications();
         // Medication was added successfully (already added to local list in service)
         setState(() {}); // Trigger rebuild to show new medication
         _showSuccessSnackBar('medication_added_successfully_message'.tr);
@@ -100,21 +104,28 @@ class _MedicationListScreenState extends State<MedicationListScreen> {
   void toggleMedication(int index, bool value) async {
     // Store original value for rollback if needed
     final originalValue = medications[index].isActive;
-    
+
     // Optimistically update UI
     setState(() {
       medications[index].isActive = value;
     });
 
     try {
-      final success = await _medicationService.updateMedicationStatus(medications, index, value);
-      
+      final success = await _medicationService.updateMedicationStatus(
+        medications,
+        index,
+        medications[index].id,
+        value,
+      );
+
       if (!success) {
         // Rollback if API call failed
         setState(() {
           medications[index].isActive = originalValue;
         });
         _showErrorSnackBar('failed_to_update_medication_status_try_again'.tr);
+      } else {
+        _loadMedications();
       }
     } catch (e) {
       // Rollback if network error occurred
@@ -181,15 +192,9 @@ class _MedicationListScreenState extends State<MedicationListScreen> {
                       Text(
                         'settings'.tr,
                         style: _getFontSize() == 14
-                            ? AppFonts.lgBold(
-                                context,
-                                color: AppColors.primary,
-                              )
+                            ? AppFonts.lgBold(context, color: AppColors.primary)
                             : _getFontSize() == 16
-                            ? AppFonts.xlBold(
-                                context,
-                                color: AppColors.primary,
-                              )
+                            ? AppFonts.xlBold(context, color: AppColors.primary)
                             : AppFonts.xlBold(
                                 context,
                                 color: AppColors.primary,
@@ -230,7 +235,7 @@ class _MedicationListScreenState extends State<MedicationListScreen> {
                             color: AppColors.primary,
                           ),
                         ),
-                      
+
                       // Main card with medication reminders and add functionality
                       MedicationCard(
                         medications: medications,
@@ -238,7 +243,7 @@ class _MedicationListScreenState extends State<MedicationListScreen> {
                         onAddMedication: addMedication,
                         isLoading: _isLoading, // Pass loading state to card
                       ),
-                      
+
                       SizedBox(height: 20),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.center,
@@ -251,10 +256,7 @@ class _MedicationListScreenState extends State<MedicationListScreen> {
                               shape: BoxShape.circle,
                             ),
                             child: const Center(
-                              child: Text(
-                                '🌙',
-                                style: TextStyle(fontSize: 16),
-                              ),
+                              child: Text('🌙', style: TextStyle(fontSize: 16)),
                             ),
                           ),
                           const SizedBox(width: 8),

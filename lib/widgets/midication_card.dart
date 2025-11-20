@@ -1,5 +1,6 @@
 // lib/widgets/medication_card.dart
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Interval;
+import 'package:myfriend_mobile/models/add_medicine.dart';
 import 'package:myfriend_mobile/utils/app_font.dart';
 import 'package:myfriend_mobile/utils/colors.dart';
 import 'package:myfriend_mobile/widgets/custom_timw_picker.dart';
@@ -14,15 +15,15 @@ import 'package:dashed_rect/dashed_rect.dart';
 class MedicationCard extends StatefulWidget {
   final List<Medication> medications;
   final Function(int, bool) onToggle;
-  final Function(Medication) onAddMedication;
-  final bool isLoading; 
+  final Function(AddMedicineBody) onAddMedication;
+  final bool isLoading;
 
   const MedicationCard({
     Key? key,
     required this.medications,
     required this.onToggle,
     required this.onAddMedication,
-    this.isLoading = false, 
+    this.isLoading = false,
   }) : super(key: key);
 
   @override
@@ -42,6 +43,7 @@ class _MedicationCardState extends State<MedicationCard>
   int selectedHours = 6;
   TimeOfDay selectedTime = TimeOfDay(hour: 9, minute: 0);
   TextEditingController medicineNameController = TextEditingController();
+  TextEditingController note = TextEditingController();
 
   @override
   void initState() {
@@ -62,6 +64,7 @@ class _MedicationCardState extends State<MedicationCard>
   void dispose() {
     _animationController.dispose();
     medicineNameController.dispose();
+    note.dispose();
     _languageService.removeListener(_onLanguageChanged);
     _prayerSettingsService.removeListener(_onSettingsChanged);
     super.dispose();
@@ -151,23 +154,47 @@ class _MedicationCardState extends State<MedicationCard>
 
     if (medicineNameController.text.isNotEmpty) {
       Medication newMedication;
-      
+
       if (selectedReminderType == 'every_x_hours') {
         newMedication = Medication.createEveryXHours(
           name: medicineNameController.text,
+          id: '',
           hours: selectedHours,
           isActive: true,
         );
       } else {
         newMedication = Medication.createSpecificTime(
           name: medicineNameController.text,
-          time: selectedTime, 
+          time: selectedTime,
+          id: '',
           timesPerDay: selectedTimesPerDay,
           isActive: true,
         );
       }
 
-      widget.onAddMedication(newMedication);
+      final String hhmm =
+          "${selectedTime.hour.toString().padLeft(2, '0')}:${selectedTime.minute.toString().padLeft(2, '0')}";
+
+      AddMedicineBody addMedicineBody = AddMedicineBody(
+        name: newMedication.name,
+        interval: selectedReminderType == 'every_x_hours'
+            ? Interval(
+                hours: newMedication.hours,
+                startTime: "00:00",
+                endTime: "00:09",
+              )
+            : Interval(hours: newMedication.hours),
+        notes: note.text,
+        reminderType: selectedReminderType == 'every_x_hours'
+            ? 'every_x_hours'
+            : 'specific_time',
+
+        specificTime: selectedReminderType == 'every_x_hours'
+            ? null
+            : SpecificTime(time: hhmm, frequency: selectedTimesPerDay),
+      );
+
+      widget.onAddMedication(addMedicineBody);
       _toggleExpansion();
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -189,9 +216,11 @@ class _MedicationCardState extends State<MedicationCard>
           if (isRTL) ...[
             CustomSwitch(
               initialValue: medication.isActive,
-              onChanged: widget.isLoading ? (value) {} : (value) {
-                widget.onToggle(index, value);
-              },
+              onChanged: widget.isLoading
+                  ? (value) {}
+                  : (value) {
+                      widget.onToggle(index, value);
+                    },
               activeColor: AppColors.primary,
               inactiveColor: AppColors.dividerLine,
             ),
@@ -205,16 +234,22 @@ class _MedicationCardState extends State<MedicationCard>
                     style: _getFontSize() == 14
                         ? AppFonts.smMedium(
                             context,
-                            color: AppColors.secondery.withOpacity(widget.isLoading ? 0.5 : 1.0),
+                            color: AppColors.secondery.withOpacity(
+                              widget.isLoading ? 0.5 : 1.0,
+                            ),
                           )
                         : _getFontSize() == 16
                         ? AppFonts.mdMedium(
                             context,
-                            color: AppColors.secondery.withOpacity(widget.isLoading ? 0.5 : 1.0),
+                            color: AppColors.secondery.withOpacity(
+                              widget.isLoading ? 0.5 : 1.0,
+                            ),
                           )
                         : AppFonts.lgMedium(
                             context,
-                            color: AppColors.secondery.withOpacity(widget.isLoading ? 0.5 : 1.0),
+                            color: AppColors.secondery.withOpacity(
+                              widget.isLoading ? 0.5 : 1.0,
+                            ),
                           ),
                   ),
                   const SizedBox(height: 4),
@@ -223,16 +258,22 @@ class _MedicationCardState extends State<MedicationCard>
                     style: _getFontSize() == 14
                         ? AppFonts.xsRegular(
                             context,
-                            color: AppColors.secondery.withOpacity(widget.isLoading ? 0.3 : 0.7),
+                            color: AppColors.secondery.withOpacity(
+                              widget.isLoading ? 0.3 : 0.7,
+                            ),
                           )
                         : _getFontSize() == 16
                         ? AppFonts.smRegular(
                             context,
-                            color: AppColors.secondery.withOpacity(widget.isLoading ? 0.3 : 0.7),
+                            color: AppColors.secondery.withOpacity(
+                              widget.isLoading ? 0.3 : 0.7,
+                            ),
                           )
                         : AppFonts.mdRegular(
                             context,
-                            color: AppColors.secondery.withOpacity(widget.isLoading ? 0.3 : 0.7),
+                            color: AppColors.secondery.withOpacity(
+                              widget.isLoading ? 0.3 : 0.7,
+                            ),
                           ),
                   ),
                 ],
@@ -241,9 +282,11 @@ class _MedicationCardState extends State<MedicationCard>
           ] else ...[
             CustomSwitch(
               initialValue: medication.isActive,
-              onChanged: widget.isLoading ? (value) {} : (value) {
-                widget.onToggle(index, value);
-              },
+              onChanged: widget.isLoading
+                  ? (value) {}
+                  : (value) {
+                      widget.onToggle(index, value);
+                    },
               activeColor: AppColors.primary,
               inactiveColor: AppColors.dividerLine,
             ),
@@ -257,61 +300,75 @@ class _MedicationCardState extends State<MedicationCard>
                     style: _getFontSize() == 14
                         ? AppFonts.smMedium(
                             context,
-                            color: AppColors.secondery.withOpacity(widget.isLoading ? 0.5 : 1.0),
+                            color: AppColors.secondery.withOpacity(
+                              widget.isLoading ? 0.5 : 1.0,
+                            ),
                           )
                         : _getFontSize() == 16
                         ? AppFonts.mdMedium(
                             context,
-                            color: AppColors.secondery.withOpacity(widget.isLoading ? 0.5 : 1.0),
+                            color: AppColors.secondery.withOpacity(
+                              widget.isLoading ? 0.5 : 1.0,
+                            ),
                           )
                         : AppFonts.lgMedium(
                             context,
-                            color: AppColors.secondery.withOpacity(widget.isLoading ? 0.5 : 1.0),
+                            color: AppColors.secondery.withOpacity(
+                              widget.isLoading ? 0.5 : 1.0,
+                            ),
                           ),
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    medication.getDisplayTime(_languageService), 
+                    medication.getDisplayTime(_languageService),
                     style: _getFontSize() == 14
                         ? AppFonts.xsRegular(
                             context,
-                            color: AppColors.secondery.withOpacity(widget.isLoading ? 0.3 : 0.7),
+                            color: AppColors.secondery.withOpacity(
+                              widget.isLoading ? 0.3 : 0.7,
+                            ),
                           )
                         : _getFontSize() == 16
                         ? AppFonts.smRegular(
                             context,
-                            color: AppColors.secondery.withOpacity(widget.isLoading ? 0.3 : 0.7),
+                            color: AppColors.secondery.withOpacity(
+                              widget.isLoading ? 0.3 : 0.7,
+                            ),
                           )
                         : AppFonts.mdRegular(
                             context,
-                            color: AppColors.secondery.withOpacity(widget.isLoading ? 0.3 : 0.7),
+                            color: AppColors.secondery.withOpacity(
+                              widget.isLoading ? 0.3 : 0.7,
+                            ),
                           ),
                   ),
                 ],
               ),
             ),
-          ]
+          ],
         ],
       ),
     );
   }
+
   Widget _buildAddMedicationForm() {
     final isRTL = _languageService.isRTL;
 
     return Container(
-      decoration: BoxDecoration( 
+      decoration: BoxDecoration(
         border: Border.all(
           color: AppColors.primary.withOpacity(widget.isLoading ? 0.2 : 0.3),
           width: 1.5,
         ),
         borderRadius: BorderRadius.circular(8),
       ),
-      margin: const EdgeInsets.all(8), 
+      margin: const EdgeInsets.all(8),
       child: Container(
         padding: const EdgeInsets.all(16),
         child: Column(
-          crossAxisAlignment:
-          isRTL ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+          crossAxisAlignment: isRTL
+              ? CrossAxisAlignment.end
+              : CrossAxisAlignment.start,
           children: [
             // Medicine name field
             Container(
@@ -321,37 +378,62 @@ class _MedicationCardState extends State<MedicationCard>
                 enabled: !widget.isLoading, // Disable when loading
                 textAlign: isRTL ? TextAlign.right : TextAlign.left,
                 style: _getFontSize() == 14
-                    ? AppFonts.smRegular(context, color: AppColors.primary.withOpacity(widget.isLoading ? 0.5 : 1.0))
+                    ? AppFonts.smRegular(
+                        context,
+                        color: AppColors.primary.withOpacity(
+                          widget.isLoading ? 0.5 : 1.0,
+                        ),
+                      )
                     : _getFontSize() == 16
-                    ? AppFonts.mdRegular(context, color: AppColors.primary.withOpacity(widget.isLoading ? 0.5 : 1.0))
-                    : AppFonts.lgRegular(context, color: AppColors.primary.withOpacity(widget.isLoading ? 0.5 : 1.0)),
+                    ? AppFonts.mdRegular(
+                        context,
+                        color: AppColors.primary.withOpacity(
+                          widget.isLoading ? 0.5 : 1.0,
+                        ),
+                      )
+                    : AppFonts.lgRegular(
+                        context,
+                        color: AppColors.primary.withOpacity(
+                          widget.isLoading ? 0.5 : 1.0,
+                        ),
+                      ),
                 decoration: InputDecoration(
                   hintText: 'medicine_name'.tr,
                   hintStyle: _getFontSize() == 14
                       ? AppFonts.smRegular(
                           context,
-                          color: AppColors.secondery.withOpacity(widget.isLoading ? 0.3 : 0.5),
+                          color: AppColors.secondery.withOpacity(
+                            widget.isLoading ? 0.3 : 0.5,
+                          ),
                         )
                       : _getFontSize() == 16
                       ? AppFonts.mdRegular(
                           context,
-                          color: AppColors.secondery.withOpacity(widget.isLoading ? 0.3 : 0.5),
+                          color: AppColors.secondery.withOpacity(
+                            widget.isLoading ? 0.3 : 0.5,
+                          ),
                         )
                       : AppFonts.lgRegular(
                           context,
-                          color: AppColors.secondery.withOpacity(widget.isLoading ? 0.3 : 0.5),
+                          color: AppColors.secondery.withOpacity(
+                            widget.isLoading ? 0.3 : 0.5,
+                          ),
                         ),
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(8),
                     borderSide: BorderSide(
-                      color: AppColors.primary.withOpacity(widget.isLoading ? 0.2 : 0.3),
+                      color: AppColors.primary.withOpacity(
+                        widget.isLoading ? 0.2 : 0.3,
+                      ),
                       width: 1.0,
                     ),
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(8),
                     borderSide: BorderSide(
-                      color: AppColors.primary.withOpacity(widget.isLoading ? 0.5 : 1.0),
+                      color: AppColors.primary.withOpacity(
+                        widget.isLoading ? 0.5 : 1.0,
+                      ),
                       width: 1.0,
                     ),
                   ),
@@ -365,33 +447,240 @@ class _MedicationCardState extends State<MedicationCard>
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(8),
                     borderSide: BorderSide(
-                      color: AppColors.primary.withOpacity(widget.isLoading ? 0.2 : 0.3),
+                      color: AppColors.primary.withOpacity(
+                        widget.isLoading ? 0.2 : 0.3,
+                      ),
                       width: 1.0,
                     ),
                   ),
-                  contentPadding:
-                  const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 12,
+                  ),
                 ),
               ),
             ),
             const SizedBox(height: 20),
 
-              // Reminder type section
+            // Reminder type section
+            Text(
+              'reminder_type'.tr,
+              style: _getFontSize() == 14
+                  ? AppFonts.smSemiBold(
+                      context,
+                      color: AppColors.primary.withOpacity(
+                        widget.isLoading ? 0.5 : 1.0,
+                      ),
+                    )
+                  : _getFontSize() == 16
+                  ? AppFonts.mdSemiBold(
+                      context,
+                      color: AppColors.primary.withOpacity(
+                        widget.isLoading ? 0.5 : 1.0,
+                      ),
+                    )
+                  : AppFonts.lgSemiBold(
+                      context,
+                      color: AppColors.primary.withOpacity(
+                        widget.isLoading ? 0.5 : 1.0,
+                      ),
+                    ),
+            ),
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                Expanded(
+                  child: SelectionButton(
+                    text: 'every_x_hours'.tr,
+                    isSelected: selectedReminderType == 'every_x_hours',
+                    onTap: widget.isLoading
+                        ? () {}
+                        : () {
+                            setState(() {
+                              selectedReminderType = 'every_x_hours';
+                            });
+                          },
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: SelectionButton(
+                    text: 'specific_time'.tr,
+                    isSelected: selectedReminderType == 'specific_time',
+                    onTap: widget.isLoading
+                        ? () {}
+                        : () {
+                            setState(() {
+                              selectedReminderType = 'specific_time';
+                            });
+                          },
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 20),
+
+            if (selectedReminderType == 'specific_time') ...[
+              // Time selection
+              GestureDetector(
+                onTap: widget.isLoading ? null : _showTimePicker,
+                child: Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 12,
+                  ),
+                  decoration: BoxDecoration(
+                    border: Border.all(
+                      color: AppColors.primary.withOpacity(
+                        widget.isLoading ? 0.2 : 0.3,
+                      ),
+                    ),
+                    borderRadius: BorderRadius.circular(8),
+                    color: widget.isLoading
+                        ? AppColors.primary.withOpacity(0.05)
+                        : null,
+                  ),
+                  child: Text(
+                    _formatTimeOfDay(selectedTime),
+                    textAlign: TextAlign.center,
+                    style: _getFontSize() == 14
+                        ? AppFonts.smRegular(
+                            context,
+                            color: AppColors.secondery.withOpacity(
+                              widget.isLoading ? 0.5 : 1.0,
+                            ),
+                          )
+                        : _getFontSize() == 16
+                        ? AppFonts.mdRegular(
+                            context,
+                            color: AppColors.secondery.withOpacity(
+                              widget.isLoading ? 0.5 : 1.0,
+                            ),
+                          )
+                        : AppFonts.lgRegular(
+                            context,
+                            color: AppColors.secondery.withOpacity(
+                              widget.isLoading ? 0.5 : 1.0,
+                            ),
+                          ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 20),
+
+              // Times per day section
               Text(
-                'reminder_type'.tr,
+                'times_per_day'.tr,
                 style: _getFontSize() == 14
                     ? AppFonts.smSemiBold(
-                  context,
-                  color: AppColors.primary.withOpacity(widget.isLoading ? 0.5 : 1.0),
-                )
+                        context,
+                        color: AppColors.primary.withOpacity(
+                          widget.isLoading ? 0.5 : 1.0,
+                        ),
+                      )
                     : _getFontSize() == 16
                     ? AppFonts.mdSemiBold(
-                  context,
-                  color: AppColors.primary.withOpacity(widget.isLoading ? 0.5 : 1.0),
-                )
+                        context,
+                        color: AppColors.primary.withOpacity(
+                          widget.isLoading ? 0.5 : 1.0,
+                        ),
+                      )
                     : AppFonts.lgSemiBold(
-                  context,
-                  color: AppColors.primary.withOpacity(widget.isLoading ? 0.5 : 1.0),
+                        context,
+                        color: AppColors.primary.withOpacity(
+                          widget.isLoading ? 0.5 : 1.0,
+                        ),
+                      ),
+              ),
+              const SizedBox(height: 10),
+              Container(
+                width: double.infinity,
+                child: TextField(
+                  controller: note,
+                  enabled: !widget.isLoading, // Disable when loading
+                  textAlign: isRTL ? TextAlign.right : TextAlign.left,
+                  style: _getFontSize() == 14
+                      ? AppFonts.smRegular(
+                          context,
+                          color: AppColors.primary.withOpacity(
+                            widget.isLoading ? 0.5 : 1.0,
+                          ),
+                        )
+                      : _getFontSize() == 16
+                      ? AppFonts.mdRegular(
+                          context,
+                          color: AppColors.primary.withOpacity(
+                            widget.isLoading ? 0.5 : 1.0,
+                          ),
+                        )
+                      : AppFonts.lgRegular(
+                          context,
+                          color: AppColors.primary.withOpacity(
+                            widget.isLoading ? 0.5 : 1.0,
+                          ),
+                        ),
+                  decoration: InputDecoration(
+                    hintText: 'note'.tr,
+                    hintStyle: _getFontSize() == 14
+                        ? AppFonts.smRegular(
+                            context,
+                            color: AppColors.secondery.withOpacity(
+                              widget.isLoading ? 0.3 : 0.5,
+                            ),
+                          )
+                        : _getFontSize() == 16
+                        ? AppFonts.mdRegular(
+                            context,
+                            color: AppColors.secondery.withOpacity(
+                              widget.isLoading ? 0.3 : 0.5,
+                            ),
+                          )
+                        : AppFonts.lgRegular(
+                            context,
+                            color: AppColors.secondery.withOpacity(
+                              widget.isLoading ? 0.3 : 0.5,
+                            ),
+                          ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(8),
+                      borderSide: BorderSide(
+                        color: AppColors.primary.withOpacity(
+                          widget.isLoading ? 0.2 : 0.3,
+                        ),
+                        width: 1.0,
+                      ),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(8),
+                      borderSide: BorderSide(
+                        color: AppColors.primary.withOpacity(
+                          widget.isLoading ? 0.5 : 1.0,
+                        ),
+                        width: 1.0,
+                      ),
+                    ),
+                    disabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(8),
+                      borderSide: BorderSide(
+                        color: AppColors.primary.withOpacity(0.2),
+                        width: 1.0,
+                      ),
+                    ),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(8),
+                      borderSide: BorderSide(
+                        color: AppColors.primary.withOpacity(
+                          widget.isLoading ? 0.2 : 0.3,
+                        ),
+                        width: 1.0,
+                      ),
+                    ),
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 12,
+                    ),
+                  ),
                 ),
               ),
               const SizedBox(height: 10),
@@ -399,248 +688,191 @@ class _MedicationCardState extends State<MedicationCard>
                 children: [
                   Expanded(
                     child: SelectionButton(
-                      text: 'every_x_hours'.tr,
-                      isSelected: selectedReminderType == 'every_x_hours',
-                      onTap: widget.isLoading ? () {} : () {
-                        setState(() {
-                          selectedReminderType = 'every_x_hours';
-                        });
-                      },
+                      text: '4',
+                      isSelected: selectedTimesPerDay == 4,
+                      onTap: widget.isLoading
+                          ? () {}
+                          : () {
+                              setState(() {
+                                selectedTimesPerDay = 4;
+                              });
+                            },
                     ),
                   ),
-                  const SizedBox(width: 10),
+                  const SizedBox(width: 8),
                   Expanded(
                     child: SelectionButton(
-                      text: 'specific_time'.tr,
-                      isSelected: selectedReminderType == 'specific_time',
-                      onTap: widget.isLoading ? () {} : () {
-                        setState(() {
-                          selectedReminderType = 'specific_time';
-                        });
-                      },
+                      text: '3',
+                      isSelected: selectedTimesPerDay == 3,
+                      onTap: widget.isLoading
+                          ? () {}
+                          : () {
+                              setState(() {
+                                selectedTimesPerDay = 3;
+                              });
+                            },
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: SelectionButton(
+                      text: '2',
+                      isSelected: selectedTimesPerDay == 2,
+                      onTap: widget.isLoading
+                          ? () {}
+                          : () {
+                              setState(() {
+                                selectedTimesPerDay = 2;
+                              });
+                            },
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: SelectionButton(
+                      text: '1',
+                      isSelected: selectedTimesPerDay == 1,
+                      onTap: widget.isLoading
+                          ? () {}
+                          : () {
+                              setState(() {
+                                selectedTimesPerDay = 1;
+                              });
+                            },
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 20),
-
-              if (selectedReminderType == 'specific_time') ...[
-                // Time selection
-                GestureDetector(
-                  onTap: widget.isLoading ? null : _showTimePicker,
-                  child: Container(
-                    width: double.infinity,
-                    padding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                    decoration: BoxDecoration(
-                      border: Border.all(
-                        color: AppColors.primary.withOpacity(widget.isLoading ? 0.2 : 0.3)
-                      ),
-                      borderRadius: BorderRadius.circular(8),
-                      color: widget.isLoading ? AppColors.primary.withOpacity(0.05) : null,
-                    ),
-                    child: Text(
-                      _formatTimeOfDay(selectedTime),
-                      textAlign: TextAlign.center,
-                      style: _getFontSize() == 14
-                          ? AppFonts.smRegular(
-                          context,
-                          color: AppColors.secondery.withOpacity(widget.isLoading ? 0.5 : 1.0),
+            ] else ...[
+              // Hours selection for "every X hours"
+              Text(
+                'every_how_many_hours'.tr,
+                style: _getFontSize() == 14
+                    ? AppFonts.smSemiBold(
+                        context,
+                        color: AppColors.primary.withOpacity(
+                          widget.isLoading ? 0.5 : 1.0,
+                        ),
                       )
-                          : _getFontSize() == 16
-                          ? AppFonts.mdRegular(
-                          context,
-                          color: AppColors.secondery.withOpacity(widget.isLoading ? 0.5 : 1.0),
+                    : _getFontSize() == 16
+                    ? AppFonts.mdSemiBold(
+                        context,
+                        color: AppColors.primary.withOpacity(
+                          widget.isLoading ? 0.5 : 1.0,
+                        ),
                       )
-                          : AppFonts.lgRegular(
-                          context,
-                          color: AppColors.secondery.withOpacity(widget.isLoading ? 0.5 : 1.0),
+                    : AppFonts.lgSemiBold(
+                        context,
+                        color: AppColors.primary.withOpacity(
+                          widget.isLoading ? 0.5 : 1.0,
+                        ),
                       ),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 20),
-
-                // Times per day section
-                Text(
-                  'times_per_day'.tr,
-                  style: _getFontSize() == 14
-                      ? AppFonts.smSemiBold(
-                    context,
-                    color: AppColors.primary.withOpacity(widget.isLoading ? 0.5 : 1.0),
-                  )
-                      : _getFontSize() == 16
-                      ? AppFonts.mdSemiBold(
-                    context,
-                    color: AppColors.primary.withOpacity(widget.isLoading ? 0.5 : 1.0),
-                  )
-                      : AppFonts.lgSemiBold(
-                    context,
-                    color: AppColors.primary.withOpacity(widget.isLoading ? 0.5 : 1.0),
-                  ),
-                ),
-                const SizedBox(height: 10),
-                Row(
-                  children: [
-                    Expanded(
-                      child: SelectionButton(
-                        text: '4',
-                        isSelected: selectedTimesPerDay == 4,
-                        onTap: widget.isLoading ? () {} : () {
-                          setState(() {
-                            selectedTimesPerDay = 4;
-                          });
-                        },
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: SelectionButton(
-                        text: '3',
-                        isSelected: selectedTimesPerDay == 3,
-                        onTap: widget.isLoading ? () {} : () {
-                          setState(() {
-                            selectedTimesPerDay = 3;
-                          });
-                        },
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: SelectionButton(
-                        text: '2',
-                        isSelected: selectedTimesPerDay == 2,
-                        onTap: widget.isLoading ? () {} : () {
-                          setState(() {
-                            selectedTimesPerDay = 2;
-                          });
-                        },
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: SelectionButton(
-                        text: '1',
-                        isSelected: selectedTimesPerDay == 1,
-                        onTap: widget.isLoading ? () {} : () {
-                          setState(() {
-                            selectedTimesPerDay = 1;
-                          });
-                        },
-                      ),
-                    ),
-                  ],
-                ),
-              ] else ...[
-                // Hours selection for "every X hours"
-                Text(
-                  'every_how_many_hours'.tr,
-                  style: _getFontSize() == 14
-                      ? AppFonts.smSemiBold(
-                    context,
-                    color: AppColors.primary.withOpacity(widget.isLoading ? 0.5 : 1.0),
-                  )
-                      : _getFontSize() == 16
-                      ? AppFonts.mdSemiBold(
-                    context,
-                    color: AppColors.primary.withOpacity(widget.isLoading ? 0.5 : 1.0),
-                  )
-                      : AppFonts.lgSemiBold(
-                    context,
-                    color: AppColors.primary.withOpacity(widget.isLoading ? 0.5 : 1.0),
-                  ),
-                ),
-                const SizedBox(height: 10),
-                Row(
-                  children: [
-                    Expanded(
-                      child: SelectionButton(
-                        text: '12',
-                        isSelected: selectedHours == 12,
-                        onTap: widget.isLoading ? () {} : () {
-                          setState(() {
-                            selectedHours = 12;
-                          });
-                        },
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: SelectionButton(
-                        text: '8',
-                        isSelected: selectedHours == 8,
-                        onTap: widget.isLoading ? () {} : () {
-                          setState(() {
-                            selectedHours = 8;
-                          });
-                        },
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: SelectionButton(
-                        text: '6',
-                        isSelected: selectedHours == 6,
-                        onTap: widget.isLoading ? () {} : () {
-                          setState(() {
-                            selectedHours = 6;
-                          });
-                        },
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: SelectionButton(
-                        text: '4',
-                        isSelected: selectedHours == 4,
-                        onTap: widget.isLoading ? () {} : () {
-                          setState(() {
-                            selectedHours = 4;
-                          });
-                        },
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-              const SizedBox(height: 30),
-
+              ),
+              const SizedBox(height: 10),
               Row(
                 children: [
                   Expanded(
                     child: SelectionButton(
-                      text: 'cancel'.tr,
-                      isSelected: false,
-                      onTap: widget.isLoading ? () {} : () {
-                        _toggleExpansion();
-                      },
+                      text: '12',
+                      isSelected: selectedHours == 12,
+                      onTap: widget.isLoading
+                          ? () {}
+                          : () {
+                              setState(() {
+                                selectedHours = 12;
+                              });
+                            },
                     ),
                   ),
-                  const SizedBox(width: 10),
+                  const SizedBox(width: 8),
                   Expanded(
                     child: SelectionButton(
-                      text: widget.isLoading ? 'adding'.tr : 'add'.tr,
-                      isSelected: true,
-                      onTap: widget.isLoading ? () {} : () {
-                        _addMedication();
-                      },
+                      text: '8',
+                      isSelected: selectedHours == 8,
+                      onTap: widget.isLoading
+                          ? () {}
+                          : () {
+                              setState(() {
+                                selectedHours = 8;
+                              });
+                            },
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: SelectionButton(
+                      text: '6',
+                      isSelected: selectedHours == 6,
+                      onTap: widget.isLoading
+                          ? () {}
+                          : () {
+                              setState(() {
+                                selectedHours = 6;
+                              });
+                            },
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: SelectionButton(
+                      text: '4',
+                      isSelected: selectedHours == 4,
+                      onTap: widget.isLoading
+                          ? () {}
+                          : () {
+                              setState(() {
+                                selectedHours = 4;
+                              });
+                            },
                     ),
                   ),
                 ],
               ),
             ],
-          ),
+            const SizedBox(height: 30),
+
+            Row(
+              children: [
+                Expanded(
+                  child: SelectionButton(
+                    text: 'cancel'.tr,
+                    isSelected: false,
+                    onTap: widget.isLoading
+                        ? () {}
+                        : () {
+                            _toggleExpansion();
+                          },
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: SelectionButton(
+                    text: widget.isLoading ? 'adding'.tr : 'add'.tr,
+                    isSelected: true,
+                    onTap: widget.isLoading
+                        ? () {}
+                        : () {
+                            _addMedication();
+                          },
+                  ),
+                ),
+              ],
+            ),
+          ],
         ),
-      );
-    }
+      ),
+    );
+  }
 
   Widget _buildAddMedicationButton() {
     return Container(
       padding: const EdgeInsets.all(20),
       child: GestureDetector(
-        onTap: widget.isLoading ? null : _toggleExpansion, // Disable when loading
+        onTap: widget.isLoading
+            ? null
+            : _toggleExpansion, // Disable when loading
         child: DashedRect(
-          color: AppColors.primary.withOpacity(widget.isLoading ? 0.2 : 0.4), 
+          color: AppColors.primary.withOpacity(widget.isLoading ? 0.2 : 0.4),
           strokeWidth: 2,
           gap: 4,
           child: Container(
@@ -649,7 +881,7 @@ class _MedicationCardState extends State<MedicationCard>
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                if (widget.isLoading) 
+                if (widget.isLoading)
                   SizedBox(
                     width: 16,
                     height: 16,
@@ -659,28 +891,30 @@ class _MedicationCardState extends State<MedicationCard>
                     ),
                   )
                 else
-                  Icon(
-                    Icons.add,
-                    color: AppColors.primary,
-                    size: 20,
-                  ),
+                  Icon(Icons.add, color: AppColors.primary, size: 20),
                 const SizedBox(width: 10),
                 Text(
                   widget.isLoading ? 'loading'.tr : 'add_medicine'.tr,
                   style: _getFontSize() == 14
                       ? AppFonts.smRegular(
-                      context,
-                      color: AppColors.primary.withOpacity(widget.isLoading ? 0.5 : 1.0),
-                  )
+                          context,
+                          color: AppColors.primary.withOpacity(
+                            widget.isLoading ? 0.5 : 1.0,
+                          ),
+                        )
                       : _getFontSize() == 16
                       ? AppFonts.mdRegular(
-                      context,
-                      color: AppColors.primary.withOpacity(widget.isLoading ? 0.5 : 1.0),
-                  )
+                          context,
+                          color: AppColors.primary.withOpacity(
+                            widget.isLoading ? 0.5 : 1.0,
+                          ),
+                        )
                       : AppFonts.lgRegular(
-                      context,
-                      color: AppColors.primary.withOpacity(widget.isLoading ? 0.5 : 1.0),
-                  ),
+                          context,
+                          color: AppColors.primary.withOpacity(
+                            widget.isLoading ? 0.5 : 1.0,
+                          ),
+                        ),
                 ),
               ],
             ),
@@ -703,25 +937,27 @@ class _MedicationCardState extends State<MedicationCard>
         // Dynamic list of medications or empty state
         if (widget.medications.isEmpty && !widget.isLoading)
           Container(
-            padding:
-            const EdgeInsets.symmetric(horizontal: 20.0, vertical: 40.0),
+            padding: const EdgeInsets.symmetric(
+              horizontal: 20.0,
+              vertical: 40.0,
+            ),
             child: Center(
               child: Text(
                 'no_medicines_added'.tr,
                 style: _getFontSize() == 14
                     ? AppFonts.smRegular(
-                    context,
-                    color: AppColors.secondery.withOpacity(0.7),
-                )
+                        context,
+                        color: AppColors.secondery.withOpacity(0.7),
+                      )
                     : _getFontSize() == 16
                     ? AppFonts.mdRegular(
-                    context,
-                    color: AppColors.secondery.withOpacity(0.7),
-                )
+                        context,
+                        color: AppColors.secondery.withOpacity(0.7),
+                      )
                     : AppFonts.lgRegular(
-                    context,
-                    color: AppColors.secondery.withOpacity(0.7),
-                ),
+                        context,
+                        color: AppColors.secondery.withOpacity(0.7),
+                      ),
               ),
             ),
           )

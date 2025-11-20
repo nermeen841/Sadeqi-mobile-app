@@ -32,7 +32,9 @@ class DeviceService {
       "platform": (Platform.isAndroid) ? "android" : "ios",
       "timezone": timezone,
       "language": CacheService.getData(key: 'selected_language'),
-      "country": countryCode,
+      "country": countryCode != ''
+          ? countryCode
+          : CacheService.getData(key: CacheStrings.countryCode),
     });
     log(body);
     try {

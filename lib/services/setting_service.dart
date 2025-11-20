@@ -28,10 +28,13 @@ class BackendService {
           ),
         },
       );
+      var data = json.decode(response.body);
       log(response.body);
-      if (response.statusCode == 200) {
-        log(response.body);
-        return PrayerSettingsDTO.fromJson(json.decode(response.body));
+      // if (response.statusCode == 200) {
+
+      if (data['success'] == true) {
+        return PrayerSettingsDTO.fromJson(data);
+        // }
       } else {
         throw Exception('Failed to load prayer settings');
       }
@@ -40,11 +43,25 @@ class BackendService {
     }
   }
 
-  Future<void> updatePrayerSettings(
-    String userId,
-    PrayerSettingsDTO settings,
-  ) async {
+  Future<void> updatePrayerSettings({
+    required String timeFormate,
+    required String alarmTone,
+    required String fontSize,
+    required bool notificationsEnabled,
+    required int reminderAfterPrayer,
+  }) async {
     try {
+      final body = jsonEncode({
+        "timeSystem": timeFormate,
+        "reminderAfterPrayer": reminderAfterPrayer,
+        "alarmTone": alarmTone,
+        "fontSize": fontSize,
+        "language": CacheService.getData(key: 'selected_language') ?? "en",
+        "country": countryCode != ''
+            ? countryCode
+            : CacheService.getData(key: CacheStrings.countryCode),
+        "notificationsEnabled": true,
+      });
       final response = await http.put(
         Uri.parse('$baseUrl/settings'),
         headers: {
@@ -55,11 +72,43 @@ class BackendService {
             key: CacheStrings.firebaseToken,
           ),
         },
-        body: json.encode(settings.toJson()),
+        body: body,
       );
-
-      if (response.statusCode != 200) {
+      var data = jsonDecode(response.body);
+      if (data['success'] != true) {
         throw Exception('Failed to update prayer settings');
+      } else {
+        log('Setting updated successfully');
+      }
+    } catch (e) {
+      throw Exception('Network error: $e');
+    }
+  }
+
+  Future<void> updatePrayerReminder({
+    required String prayerName,
+    required bool enabled,
+  }) async {
+    try {
+      final body = jsonEncode({"enabled": enabled, "prayerName": prayerName});
+      final response = await http.patch(
+        Uri.parse('$baseUrl/settings/prayer-reminder'),
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json',
+          'x-device-id': CacheService.getData(key: CacheStrings.deviceId),
+          'x-device-token': CacheService.getData(
+            key: CacheStrings.firebaseToken,
+          ),
+        },
+        body: body,
+      );
+      log(response.body);
+      var data = jsonDecode(response.body);
+      if (data['success'] != true) {
+        throw Exception('Failed to update prayer settings');
+      } else {
+        log('prayer reminder updated successfully');
       }
     } catch (e) {
       throw Exception('Network error: $e');
@@ -68,15 +117,19 @@ class BackendService {
 
   Future<PrayerTimesDTO> getPrayerTimes(String userId) async {
     final String formatted = DateFormat('yyyy-MM-dd').format(DateTime.now());
-
+    final String country = countryCode != ''
+        ? countryCode
+        : CacheService.getData(key: CacheStrings.countryCode);
     try {
       final response = await http.get(
-        Uri.parse('$baseUrl/prayer/times?country=$countryCode&date=$formatted'),
+        Uri.parse('$baseUrl/prayer/times?country=$country&date=$formatted'),
         headers: {'Content-Type': 'application/json'},
       );
-
-      if (response.statusCode == 200) {
-        return PrayerTimesDTO.fromJson(json.decode(response.body));
+      log('$baseUrl/prayer/times?country=$country&date=$formatted');
+      log(response.body);
+      var data = json.decode(response.body);
+      if (data['success'] == true) {
+        return PrayerTimesDTO.fromJson(data);
       } else {
         throw Exception('Failed to load prayer times');
       }

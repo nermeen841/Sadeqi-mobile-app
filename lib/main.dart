@@ -1,7 +1,8 @@
+import 'dart:convert';
 import 'dart:developer';
 import 'dart:io';
 import 'dart:ui';
-
+import 'package:http/http.dart' as http;
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
@@ -34,15 +35,32 @@ Future<void> main() async {
   await Firebase.initializeApp();
   timezone = await getIanaTimezone();
   await getDeviceId();
-  getDeviceCountryCode();
+  await getDeviceCountryCode();
   runApp(const MyApp());
 }
 
 //////////////////////////////////////////////////////////////
-getDeviceCountryCode() {
-  final Locale? deviceLocale = PlatformDispatcher.instance.locale;
-  countryCode = deviceLocale!.countryCode!;
-  return deviceLocale.countryCode;
+getDeviceCountryCode() async {
+  try {
+    // 1. Get public IP
+    final ipRes = await http.get(
+      Uri.parse("https://api.ipify.org?format=json"),
+    );
+    final ip = jsonDecode(ipRes.body)["ip"];
+
+    // 2. Lookup the IP for country info
+    final countryRes = await http.get(Uri.parse("https://ipapi.co/$ip/json/"));
+    final data = jsonDecode(countryRes.body);
+    countryCode = data["country_code_iso3"];
+    CacheService.setData(
+      key: CacheStrings.countryCode,
+      value: data["country_code_iso3"],
+    );
+    return countryCode; // <-- "OMN", "EGY", "USA" ...
+  } catch (e) {
+    log(e.toString());
+    return null;
+  }
 }
 
 ////////////////////////////////////////////////////////////
@@ -104,16 +122,25 @@ class _MyAppState extends State<MyApp> {
     FirebaseServices().getonMessageOpenedApp();
     _languageService.addListener(_onLanguageChanged);
 
-    if (CacheService.getData(key: CacheStrings.isLogin) == true) {
-      if (CacheService.getData(key: CacheStrings.isVerified) != true) {
-        DeviceService().verifyDevice();
-      } else if (CacheService.getData(key: CacheStrings.isActive) != true) {
-        DeviceService().activeDevice();
+    if (CacheService.getData(key: CacheStrings.firebaseToken) != null) {
+      if (CacheService.getData(key: CacheStrings.isLogin) == true) {
+        if (CacheService.getData(key: CacheStrings.isVerified) != true) {
+          DeviceService().verifyDevice();
+        } else if (CacheService.getData(key: CacheStrings.isActive) != true) {
+          DeviceService().activeDevice();
+        } else {
+          // DeviceService().updateDeviceToken();
+        }
       } else {
-        DeviceService().updateDeviceToken();
+        DeviceService().registerDevice();
       }
     } else {
-      DeviceService().registerDevice();
+      FirebaseMessaging.instance.getToken().then((v) {
+        if (v != null) {
+          CacheService.setData(key: CacheStrings.firebaseToken, value: v);
+          DeviceService().registerDevice();
+        }
+      });
     }
     _initializeApp();
   }

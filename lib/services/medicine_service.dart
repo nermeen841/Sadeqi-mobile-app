@@ -1,7 +1,9 @@
 //lib/services/medicine_service.dart
 import 'dart:convert';
+import 'dart:developer';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
+import 'package:myfriend_mobile/models/add_medicine.dart';
 import 'package:myfriend_mobile/utils/cache_String.dart';
 import 'package:myfriend_mobile/utils/cache_service.dart';
 import '../models/medication.dart';
@@ -10,7 +12,8 @@ import '../services/language_service.dart';
 class MedicationService {
   // Base URL for the API
   static const String _baseUrl = 'https://api.sadiqi.me/api';
-  static const String _medicationsEndpoint = '/medications';
+  static const String _medicationsEndpoint = '/medicine';
+  static const String _addMedicine = '/medicine';
 
   Map<String, String> get _headers => {
     'Content-Type': 'application/json',
@@ -26,17 +29,18 @@ class MedicationService {
         Uri.parse('$_baseUrl$_medicationsEndpoint'),
         headers: _headers,
       );
+      final Map<String, dynamic> responseData = jsonDecode(response.body);
+      log(response.body);
 
-      if (response.statusCode == 200) {
-        final Map<String, dynamic> responseData = json.decode(response.body);
+      if (responseData['success'] == true) {
         final List<dynamic> medicationsList = responseData['data'] ?? [];
         return medicationsList.map((item) => _convertLegacyData(item)).toList();
       } else {
-        print('failed_to_load_medications'.tr + '${response.statusCode}');
+        log('${'failed_to_load_medications'.tr}${response.statusCode}');
         return _getDefaultMedications();
       }
     } catch (e) {
-      print('error_loading_medications'.tr + '$e');
+      log('${'error_loading_medications'.tr}$e');
       return _getDefaultMedications();
     }
   }
@@ -49,41 +53,44 @@ class MedicationService {
     }
 
     // Convert legacy data
-    String oldTime = item['time'] ?? '';
-    String type = item['type'] ?? 'specific_time';
+    String oldTime = item['specificTime']['time'] ?? '';
+    String type = item['reminderType'] ?? 'specific_time';
 
-    if (type == 'every_x_hours' ||
-        oldTime.contains('every') ||
-        oldTime.contains('كل')) {
+    if (type == 'every_x_hours'
+    // oldTime.contains('every') ||
+    // oldTime.contains('كل')
+    ) {
       // Extract hours count from text
-      int hours = item['hours'] ?? 6;
+      int hours = item['interval']['hours'] ?? 6;
       return Medication.createEveryXHours(
         name: item['name'],
+        id: item['id'],
         hours: hours,
-        isActive: item['isActive'] ?? true,
+        isActive: item['enabled'] ?? true,
       );
     } else {
       // Determine frequency from text
-      int timesPerDay = 1;
-      String timeText = oldTime;
+      // int timesPerDay = 1;
+      // String timeText = oldTime;
 
-      if (oldTime.contains('times daily') || oldTime.contains('مرات يوميا')) {
-        RegExp regExp = RegExp(r'\((\d+)');
-        Match? match = regExp.firstMatch(oldTime);
-        if (match != null) {
-          timesPerDay = int.tryParse(match.group(1) ?? '1') ?? 1;
-        }
-        timeText = oldTime.split('(')[0].trim();
-      }
+      // if (oldTime.contains('times daily') || oldTime.contains('مرات يوميا')) {
+      //   RegExp regExp = RegExp(r'\((\d+)');
+      //   Match? match = regExp.firstMatch(oldTime);
+      //   if (match != null) {
+      //     timesPerDay = int.tryParse(match.group(1) ?? '1') ?? 1;
+      //   }
+      //   timeText = oldTime.split('(')[0].trim();
+      // }
 
-      // Extract time components from text
-      TimeOfDay parsedTime = _parseTimeString(timeText);
+      // // Extract time components from text
+      TimeOfDay parsedTime = _parseTimeString(oldTime);
 
       return Medication.createSpecificTime(
         name: item['name'],
+        id: item['id'],
         time: parsedTime,
-        timesPerDay: timesPerDay,
-        isActive: item['isActive'] ?? true,
+        timesPerDay: item['specificTime']['frequency'] ?? 1,
+        isActive: item['enabled'] ?? true,
       );
     }
   }
@@ -119,55 +126,53 @@ class MedicationService {
   }
 
   // Save all medications to API server
-  Future<bool> saveMedications(List<Medication> medications) async {
-    try {
-      final body = json.encode({
-        'medications': medications.map((med) => med.toMap()).toList(),
-      });
+  // Future<bool> saveMedications(List<Medication> medications) async {
+  //   try {
+  //     final body = json.encode({
+  //       'medications': medications.map((med) => med.toMap()).toList(),
+  //     });
 
-      final response = await http.put(
-        Uri.parse('$_baseUrl$_medicationsEndpoint'),
-        headers: _headers,
-        body: body,
-      );
+  //     final response = await http.put(
+  //       Uri.parse('$_baseUrl$_medicationsEndpoint'),
+  //       headers: _headers,
+  //       body: body,
+  //     );
 
-      if (response.statusCode == 200) {
-        print('medications_saved_successfully'.tr);
-        return true;
-      } else {
-        print('failed_to_save_medications'.tr + '${response.statusCode}');
-        return false;
-      }
-    } catch (e) {
-      print('error_saving_medications'.tr + '$e');
-      return false;
-    }
-  }
+  //     if (response.statusCode == 200) {
+  //       log('medications_saved_successfully'.tr);
+  //       return true;
+  //     } else {
+  //       log('${'failed_to_save_medications'.tr}${response.statusCode}');
+  //       return false;
+  //     }
+  //   } catch (e) {
+  //     log('${'error_saving_medications'.tr}$e');
+  //     return false;
+  //   }
+  // }
 
   // Add a single medication to server
-  Future<bool> addMedication(
-    List<Medication> medications,
-    Medication newMedication,
-  ) async {
+  Future<bool> addMedication({required AddMedicineBody addmedicine}) async {
     try {
-      final body = json.encode(newMedication.toMap());
+      var data = addmedicine.toJson()..removeWhere((k, v) => v == null);
+      final body = json.encode(data);
 
       final response = await http.post(
-        Uri.parse('$_baseUrl$_medicationsEndpoint'),
+        Uri.parse('$_baseUrl$_addMedicine'),
         headers: _headers,
         body: body,
       );
-
+      log(body);
+      log(response.body);
       if (response.statusCode == 201) {
-        medications.add(newMedication);
-        print('medication_added_successfully'.tr);
+        log('medication_added_successfully'.tr);
         return true;
       } else {
-        print('failed_to_add_medication'.tr + '${response.statusCode}');
+        log('${'failed_to_add_medication'.tr}${response.statusCode}');
         return false;
       }
     } catch (e) {
-      print('error_adding_medication'.tr + '$e');
+      log('${'error_adding_medication'.tr}$e');
       return false;
     }
   }
@@ -176,35 +181,35 @@ class MedicationService {
   Future<bool> updateMedicationStatus(
     List<Medication> medications,
     int index,
+    String id,
     bool isActive,
   ) async {
     if (index < 0 || index >= medications.length) {
-      print('invalid_medication_index'.tr);
+      log('invalid_medication_index'.tr);
       return false;
     }
 
     try {
-      final medication = medications[index];
-      final body = json.encode({'isActive': isActive});
+      // final medication = medications[index];
+      final body = json.encode({'enabled': isActive});
 
       final response = await http.patch(
-        Uri.parse('$_baseUrl$_medicationsEndpoint/${medication.name}'),
+        Uri.parse('$_baseUrl/medicine/$id/toggle'),
         headers: _headers,
         body: body,
       );
-
-      if (response.statusCode == 200) {
+      var data = jsonDecode(response.body);
+      log(response.body);
+      if (data['success'] == true) {
         medications[index].isActive = isActive;
-        print('medication_status_updated_successfully'.tr);
+        log('medication_status_updated_successfully'.tr);
         return true;
       } else {
-        print(
-          'failed_to_update_medication_status'.tr + '${response.statusCode}',
-        );
+        log('${'failed_to_update_medication_status'.tr}${response.statusCode}');
         return false;
       }
     } catch (e) {
-      print('error_updating_medication_status'.tr + '$e');
+      log('${'error_updating_medication_status'.tr}$e');
       return false;
     }
   }
@@ -214,22 +219,26 @@ class MedicationService {
     return [
       Medication.createSpecificTime(
         name: 'Paracetamol',
+        id: '',
         time: TimeOfDay(hour: 9, minute: 0),
         timesPerDay: 1,
         isActive: true,
       ),
       Medication.createEveryXHours(
         name: 'Vitamin D',
+        id: '',
         hours: 12,
         isActive: true,
       ),
       Medication.createSpecificTime(
         name: 'Iron Supplement',
+        id: '',
         time: TimeOfDay(hour: 14, minute: 0),
         timesPerDay: 2,
         isActive: false,
       ),
       Medication.createEveryXHours(
+        id: '',
         name: 'Blood Pressure Medicine',
         hours: 6,
         isActive: true,

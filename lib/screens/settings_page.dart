@@ -92,36 +92,163 @@ class _PrayerSettingsPageState extends State<PrayerSettingsPage> {
                         title: 'prayer_reminder',
                         backgroundColor: AppColors.bgBox,
                         backgroundEndColor: AppColors.bgBox2,
-                        children: _prayerSettingsService.prayerStates.entries
-                            .map(
-                              (entry) => PrayerItem(
-                                leftWidget: Text(
-                                  entry.key.tr,
-                                  style: _getFontSize() == 14
-                                      ? AppFonts.smRegular(
-                                          context,
-                                          color: AppColors.secondery,
-                                        )
-                                      : _getFontSize() == 16
-                                      ? AppFonts.mdRegular(
-                                          context,
-                                          color: AppColors.secondery,
-                                        )
-                                      : AppFonts.lgRegular(
-                                          context,
-                                          color: AppColors.secondery,
-                                        ),
-                                ),
-                                rightWidget: CustomSwitch(
-                                  initialValue: entry.value,
-                                  onChanged: (value) => _prayerSettingsService
-                                      .togglePrayer(entry.key, value),
-                                  activeColor: AppColors.primary,
-                                  inactiveColor: const Color(0xFFE0E0E0),
-                                ),
-                              ),
-                            )
-                            .toList(),
+                        children: [
+                          PrayerItem(
+                            leftWidget: Text(
+                              'fajr'.tr,
+                              style: _getFontSize() == 14
+                                  ? AppFonts.smRegular(
+                                      context,
+                                      color: AppColors.secondery,
+                                    )
+                                  : _getFontSize() == 16
+                                  ? AppFonts.mdRegular(
+                                      context,
+                                      color: AppColors.secondery,
+                                    )
+                                  : AppFonts.lgRegular(
+                                      context,
+                                      color: AppColors.secondery,
+                                    ),
+                            ),
+                            rightWidget: CustomSwitch(
+                              initialValue:
+                                  _prayerSettingsService
+                                      .prayerStates
+                                      .fajr!
+                                      .enabled ??
+                                  false,
+                              onChanged: (value) => _prayerSettingsService
+                                  .togglePrayer('fajr', value),
+                              activeColor: AppColors.primary,
+                              inactiveColor: const Color(0xFFE0E0E0),
+                            ),
+                          ),
+                          PrayerItem(
+                            leftWidget: Text(
+                              'dhuhr'.tr,
+                              style: _getFontSize() == 14
+                                  ? AppFonts.smRegular(
+                                      context,
+                                      color: AppColors.secondery,
+                                    )
+                                  : _getFontSize() == 16
+                                  ? AppFonts.mdRegular(
+                                      context,
+                                      color: AppColors.secondery,
+                                    )
+                                  : AppFonts.lgRegular(
+                                      context,
+                                      color: AppColors.secondery,
+                                    ),
+                            ),
+                            rightWidget: CustomSwitch(
+                              initialValue:
+                                  _prayerSettingsService
+                                      .prayerStates
+                                      .dhuhr!
+                                      .enabled ??
+                                  false,
+                              onChanged: (value) => _prayerSettingsService
+                                  .togglePrayer('dhuhr', value),
+                              activeColor: AppColors.primary,
+                              inactiveColor: const Color(0xFFE0E0E0),
+                            ),
+                          ),
+                          PrayerItem(
+                            leftWidget: Text(
+                              'asr'.tr,
+                              style: _getFontSize() == 14
+                                  ? AppFonts.smRegular(
+                                      context,
+                                      color: AppColors.secondery,
+                                    )
+                                  : _getFontSize() == 16
+                                  ? AppFonts.mdRegular(
+                                      context,
+                                      color: AppColors.secondery,
+                                    )
+                                  : AppFonts.lgRegular(
+                                      context,
+                                      color: AppColors.secondery,
+                                    ),
+                            ),
+                            rightWidget: CustomSwitch(
+                              initialValue:
+                                  _prayerSettingsService
+                                      .prayerStates
+                                      .asr!
+                                      .enabled ??
+                                  false,
+                              onChanged: (value) => _prayerSettingsService
+                                  .togglePrayer('asr', value),
+                              activeColor: AppColors.primary,
+                              inactiveColor: const Color(0xFFE0E0E0),
+                            ),
+                          ),
+                          PrayerItem(
+                            leftWidget: Text(
+                              'maghrib'.tr,
+                              style: _getFontSize() == 14
+                                  ? AppFonts.smRegular(
+                                      context,
+                                      color: AppColors.secondery,
+                                    )
+                                  : _getFontSize() == 16
+                                  ? AppFonts.mdRegular(
+                                      context,
+                                      color: AppColors.secondery,
+                                    )
+                                  : AppFonts.lgRegular(
+                                      context,
+                                      color: AppColors.secondery,
+                                    ),
+                            ),
+                            rightWidget: CustomSwitch(
+                              initialValue:
+                                  _prayerSettingsService
+                                      .prayerStates
+                                      .maghrib!
+                                      .enabled ??
+                                  false,
+                              onChanged: (value) => _prayerSettingsService
+                                  .togglePrayer('maghrib', value),
+                              activeColor: AppColors.primary,
+                              inactiveColor: const Color(0xFFE0E0E0),
+                            ),
+                          ),
+                          PrayerItem(
+                            leftWidget: Text(
+                              'isha'.tr,
+                              style: _getFontSize() == 14
+                                  ? AppFonts.smRegular(
+                                      context,
+                                      color: AppColors.secondery,
+                                    )
+                                  : _getFontSize() == 16
+                                  ? AppFonts.mdRegular(
+                                      context,
+                                      color: AppColors.secondery,
+                                    )
+                                  : AppFonts.lgRegular(
+                                      context,
+                                      color: AppColors.secondery,
+                                    ),
+                            ),
+                            rightWidget: CustomSwitch(
+                              initialValue:
+                                  _prayerSettingsService
+                                      .prayerStates
+                                      .isha!
+                                      .enabled ??
+                                  false,
+                              onChanged: (value) => _prayerSettingsService
+                                  .togglePrayer('isha', value),
+                              activeColor: AppColors.primary,
+                              inactiveColor: const Color(0xFFE0E0E0),
+                            ),
+                          ),
+                        ],
                       ),
                       const SizedBox(height: 20),
                       BoxWidget(
@@ -234,7 +361,7 @@ class _PrayerSettingsPageState extends State<PrayerSettingsPage> {
                                         isSelected:
                                             _prayerSettingsService
                                                 .selectedReminderTime ==
-                                            '15',
+                                            15,
                                         onTap: () {
                                           _prayerSettingsService
                                               .setReminderTime('15');
@@ -248,7 +375,7 @@ class _PrayerSettingsPageState extends State<PrayerSettingsPage> {
                                         isSelected:
                                             _prayerSettingsService
                                                 .selectedReminderTime ==
-                                            '30',
+                                            30,
                                         onTap: () {
                                           _prayerSettingsService
                                               .setReminderTime('30');
@@ -262,7 +389,7 @@ class _PrayerSettingsPageState extends State<PrayerSettingsPage> {
                                         isSelected:
                                             _prayerSettingsService
                                                 .selectedReminderTime ==
-                                            '40',
+                                            40,
                                         onTap: () {
                                           _prayerSettingsService
                                               .setReminderTime('40');

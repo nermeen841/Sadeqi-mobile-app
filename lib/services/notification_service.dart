@@ -4,7 +4,6 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:myfriend_mobile/main.dart';
-import 'package:myfriend_mobile/services/device_service.dart';
 import 'package:myfriend_mobile/utils/cache_String.dart';
 import 'package:myfriend_mobile/utils/cache_service.dart';
 
@@ -12,7 +11,6 @@ class FirebaseServices {
   Future<void> intializeFirebase() async {
     final firebaseToken = await FirebaseMessaging.instance.getToken();
     log(firebaseToken.toString());
-    DeviceService().registerDevice();
     await CacheService.setData(
       key: CacheStrings.firebaseToken,
       value: firebaseToken.toString(),

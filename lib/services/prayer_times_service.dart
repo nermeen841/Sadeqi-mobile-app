@@ -22,12 +22,12 @@ class PrayerTimesService extends ChangeNotifier {
     data: Data(
       date: '',
       times: Times(
-        fajr: '06:45',
+        fajr: '06:45 AM',
         sunrise: "6:40 AM",
-        dhuhr: '12:15',
-        asr: '15:30',
-        maghrib: '18:45',
-        isha: '20:00',
+        dhuhr: '12:15 PM',
+        asr: '15:30 PM',
+        maghrib: '18:45 PM',
+        isha: '20:00 PM',
       ),
     ),
   );
@@ -40,9 +40,9 @@ class PrayerTimesService extends ChangeNotifier {
   }
 
   Future<void> loadPrayerTimes() async {
-    if (_userId == null) {
-      throw Exception('User ID not set. Call setUserId first.');
-    }
+    // if (_userId == null) {
+    //   throw Exception('User ID not set. Call setUserId first.');
+    // }
 
     try {
       _prayerTimes = await _backendService.getPrayerTimes(_userId!);

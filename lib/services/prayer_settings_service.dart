@@ -13,26 +13,28 @@ class PrayerSettingsService extends ChangeNotifier {
   String? _userId;
 
   PrayerSettingsDTO _settings = PrayerSettingsDTO(
-    prayerStates: {
-      'fajr': true,
-      'dhuhr': false,
-      'asr': false,
-      'maghrib': false,
-      'isha': true,
-    },
-    alertSound: 'Default',
-    fontSize: 'Medium',
-    notificationsEnabled: true,
-    timeFormat: '24 Hour',
-    reminderTime: '15 min',
+    data: Data(
+      prayerReminders: PrayerReminders(
+        fajr: Fajr(enabled: true),
+        dhuhr: Fajr(enabled: false),
+        asr: Fajr(enabled: false),
+        maghrib: Fajr(enabled: false),
+        isha: Fajr(enabled: true),
+      ),
+      alarmTone: 'Default',
+      fontSize: 'Medium',
+      notificationsEnabled: true,
+      timeSystem: '24 Hour',
+      reminderAfterPrayer: 15,
+    ),
   );
 
-  Map<String, bool> get prayerStates => _settings.prayerStates;
-  String get selectedAlertSound => _settings.alertSound;
-  String get selectedFontSize => _settings.fontSize;
-  bool get notificationsEnabled => _settings.notificationsEnabled;
-  String get selectedTimeFormat => _settings.timeFormat;
-  String get selectedReminderTime => _settings.reminderTime;
+  PrayerReminders get prayerStates => _settings.data!.prayerReminders!;
+  String get selectedAlertSound => _settings.data!.alarmTone!;
+  String get selectedFontSize => _settings.data!.fontSize!;
+  bool get notificationsEnabled => _settings.data!.notificationsEnabled!;
+  String get selectedTimeFormat => _settings.data!.timeSystem!;
+  int get selectedReminderTime => _settings.data!.reminderAfterPrayer!;
 
   void setUserId(String userId) {
     _userId = userId;
@@ -51,11 +53,38 @@ class PrayerSettingsService extends ChangeNotifier {
     }
   }
 
-  Future<void> _saveSettings() async {
+  Future<void> _saveSettings({
+    required String timeFormate,
+    required String alarmTone,
+    required String fontSize,
+    required bool notificationsEnabled,
+    required int reminderAfterPrayer,
+  }) async {
+    try {
+      await _backendService.updatePrayerSettings(
+        timeFormate: timeFormate,
+        alarmTone: alarmTone,
+        fontSize: fontSize,
+        notificationsEnabled: notificationsEnabled,
+        reminderAfterPrayer: reminderAfterPrayer,
+      );
+    } catch (e) {
+      print('Error saving settings to backend: $e');
+      throw e;
+    }
+  }
+
+  Future<void> _savePrayerReminder({
+    required String prayerName,
+    required bool enabled,
+  }) async {
     if (_userId == null) return;
 
     try {
-      await _backendService.updatePrayerSettings(_userId!, _settings);
+      await _backendService.updatePrayerReminder(
+        prayerName: prayerName,
+        enabled: enabled,
+      );
     } catch (e) {
       print('Error saving settings to backend: $e');
       throw e;
@@ -63,49 +92,126 @@ class PrayerSettingsService extends ChangeNotifier {
   }
 
   void togglePrayer(String prayerName, bool value) {
-    _settings.prayerStates[prayerName] = value;
-    _saveSettings();
+    if (prayerName == 'fajr') {
+      _settings.data!.prayerReminders!.fajr!.enabled = value;
+    } else if (prayerName == 'dhuhr') {
+      _settings.data!.prayerReminders!.dhuhr!.enabled = value;
+    } else if (prayerName == 'asr') {
+      _settings.data!.prayerReminders!.asr!.enabled = value;
+    } else if (prayerName == 'maghrib') {
+      _settings.data!.prayerReminders!.maghrib!.enabled = value;
+    } else if (prayerName == 'isha') {
+      _settings.data!.prayerReminders!.isha!.enabled = value;
+    }
+    _savePrayerReminder(prayerName: prayerName, enabled: value);
+    // _saveSettings(
+    //   timeFormate: selectedTimeFormat,
+    //   alarmTone: selectedAlertSound,
+    //   fontSize: selectedFontSize,
+    //   notificationsEnabled: notificationsEnabled,
+    //   reminderAfterPrayer: selectedReminderTime,
+    // );
     notifyListeners();
   }
 
   void setAlertSound(String sound) {
-    _settings.alertSound = sound;
-    _saveSettings();
+    _settings.data!.alarmTone = sound;
+    _saveSettings(
+      timeFormate: selectedTimeFormat,
+      alarmTone: selectedAlertSound,
+      fontSize: selectedFontSize,
+      notificationsEnabled: notificationsEnabled,
+      reminderAfterPrayer: selectedReminderTime,
+    );
     notifyListeners();
   }
 
   void setFontSize(String size) {
-    _settings.fontSize = size;
-    _saveSettings();
+    _settings.data!.fontSize = size;
+    _saveSettings(
+      timeFormate: selectedTimeFormat,
+      alarmTone: selectedAlertSound,
+      fontSize: selectedFontSize,
+      notificationsEnabled: notificationsEnabled,
+      reminderAfterPrayer: selectedReminderTime,
+    );
     notifyListeners();
   }
 
   void setNotifications(bool enabled) {
-    _settings.notificationsEnabled = enabled;
-    _saveSettings();
+    _settings.data!.notificationsEnabled = enabled;
+    _saveSettings(
+      timeFormate: selectedTimeFormat,
+      alarmTone: selectedAlertSound,
+      fontSize: selectedFontSize,
+      notificationsEnabled: notificationsEnabled,
+      reminderAfterPrayer: selectedReminderTime,
+    );
     notifyListeners();
   }
 
   void setTimeFormat(String format) {
-    _settings.timeFormat = format;
-    _saveSettings();
+    _settings.data!.timeSystem = format;
+    _saveSettings(
+      timeFormate: selectedTimeFormat,
+      alarmTone: selectedAlertSound,
+      fontSize: selectedFontSize,
+      notificationsEnabled: notificationsEnabled,
+      reminderAfterPrayer: selectedReminderTime,
+    );
     notifyListeners();
   }
 
   void setReminderTime(String time) {
-    _settings.reminderTime = time;
-    _saveSettings();
+    _settings.data!.reminderAfterPrayer = int.parse(time);
+    _saveSettings(
+      timeFormate: selectedTimeFormat,
+      alarmTone: selectedAlertSound,
+      fontSize: selectedFontSize,
+      notificationsEnabled: notificationsEnabled,
+      reminderAfterPrayer: selectedReminderTime,
+    );
     notifyListeners();
   }
 
   bool isPrayerEnabled(String prayerName) {
-    return _settings.prayerStates[prayerName] ?? false;
+    if (prayerName == 'fajr' &&
+        _settings.data!.prayerReminders!.fajr!.enabled == true) {
+      return true;
+    } else if (prayerName == 'dhuhr' &&
+        _settings.data!.prayerReminders!.dhuhr!.enabled == true) {
+      return true;
+    } else if (prayerName == 'asr' &&
+        _settings.data!.prayerReminders!.asr!.enabled == true) {
+      return true;
+    } else if (prayerName == 'maghrib' &&
+        _settings.data!.prayerReminders!.maghrib!.enabled == true) {
+      return true;
+    } else if (prayerName == 'isha' &&
+        _settings.data!.prayerReminders!.isha!.enabled == true) {
+      return true;
+    } else {
+      return false;
+    }
   }
 
   List<String> getEnabledPrayers() {
-    return _settings.prayerStates.entries
-        .where((entry) => entry.value)
-        .map((entry) => entry.key)
-        .toList();
+    List<String> prayers = [];
+    if (_settings.data!.prayerReminders!.fajr!.enabled == true) {
+      prayers.add('Fajr');
+    }
+    if (_settings.data!.prayerReminders!.dhuhr!.enabled == true) {
+      prayers.add('Dhuhr');
+    }
+    if (_settings.data!.prayerReminders!.asr!.enabled == true) {
+      prayers.add('Asr');
+    }
+    if (_settings.data!.prayerReminders!.maghrib!.enabled == true) {
+      prayers.add('Maghrib');
+    }
+    if (_settings.data!.prayerReminders!.isha!.enabled == true) {
+      prayers.add('isha');
+    }
+    return prayers;
   }
 }
